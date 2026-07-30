@@ -1,6 +1,6 @@
 COMPOSE = docker compose -f infra/docker-compose.yml
 
-.PHONY: up down logs ps test lint fmt typecheck
+.PHONY: up down logs ps test lint fmt typecheck check dags-check
 
 up:
 	$(COMPOSE) up -d --build
@@ -25,3 +25,8 @@ fmt:
 
 typecheck:
 	mypy chembl
+
+check: lint typecheck test
+
+dags-check:
+	$(COMPOSE) exec -T airflow-scheduler airflow dags list-import-errors
