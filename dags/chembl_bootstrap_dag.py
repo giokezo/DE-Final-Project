@@ -26,9 +26,16 @@ def ingest_chembl_dump() -> None:
     log.info("ingested rows into raw layer: %s", counts)
 
 
+def build_core_layer() -> None:
+    from chembl.core import build_core
+
+    rows = build_core(settings.dwh_dsn)
+    log.info("core.molecule rows (structures-only universe): %s", rows)
+
+
 with DAG(
     dag_id="chembl_bootstrap",
-    description="One-time build: apply migrations and ingest the ChEMBL dump into the raw layer",
+    description="One-time build: ingest the ChEMBL dump into raw and build the core layer",
     schedule=None,
     start_date=pendulum.datetime(2026, 1, 1, tz="UTC"),
     catchup=False,
@@ -37,5 +44,6 @@ with DAG(
 ) as dag:
     migrations = PythonOperator(task_id="apply_migrations", python_callable=apply_migrations)
     ingest = PythonOperator(task_id="ingest_chembl_dump", python_callable=ingest_chembl_dump)
+    core = PythonOperator(task_id="build_core_layer", python_callable=build_core_layer)
 
-    migrations >> ingest
+    migrations >> ingest >> core
