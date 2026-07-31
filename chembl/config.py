@@ -20,6 +20,7 @@ class Settings:
     migrations_path: str
     fingerprint_shard_size: int
     input_mode: str
+    input_s3_prefix: str
     source_count: int
     random_seed: int
 
@@ -43,6 +44,7 @@ class Settings:
             migrations_path=os.environ.get("MIGRATIONS_PATH", "migrations"),
             fingerprint_shard_size=int(os.environ.get("CHEMBL_FP_SHARD_SIZE", "50000")),
             input_mode=os.environ.get("CHEMBL_INPUT_MODE", "random"),
+            input_s3_prefix=os.environ.get("CHEMBL_INPUT_S3_PREFIX", "input/giorgi_kezevadze"),
             source_count=int(os.environ.get("CHEMBL_SOURCE_COUNT", "100")),
             random_seed=int(os.environ.get("CHEMBL_RANDOM_SEED", "42")),
         )

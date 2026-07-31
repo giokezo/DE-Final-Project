@@ -13,6 +13,7 @@ x-airflow-common: &airflow-common
     PYTHONPATH: /opt/airflow
     AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
     AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+    AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN:-}
     AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-eu-central-1}
     CHEMBL_S3_BUCKET: ${CHEMBL_S3_BUCKET:-de-school-educational-data}
     CHEMBL_S3_PREFIX: ${CHEMBL_S3_PREFIX:-final_task/kezevadze_giorgi}
@@ -28,6 +29,7 @@ x-airflow-common: &airflow-common
     - ../migrations:/opt/airflow/migrations
     - ../logs:/opt/airflow/logs
     - ../plugins:/opt/airflow/plugins
+    - ../data:/opt/airflow/data
   user: "${AIRFLOW_UID:-50000}:0"
   depends_on: &airflow-common-depends-on
     postgres:
