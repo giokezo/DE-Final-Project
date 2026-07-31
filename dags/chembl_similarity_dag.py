@@ -26,6 +26,13 @@ def compute_similarity() -> None:
     log.info("similarity computed: %s", result)
 
 
+def populate_data_mart() -> None:
+    from chembl.datamart import build_datamart
+
+    result = build_datamart(settings.dwh_dsn)
+    log.info("data mart populated: %s", result)
+
+
 with DAG(
     dag_id="chembl_similarity",
     description="Compute Tanimoto similarity and top-10 matches for the input molecule set",
@@ -37,5 +44,6 @@ with DAG(
 ) as dag:
     inputs = PythonOperator(task_id="ingest_inputs", python_callable=ingest_inputs)
     similarity = PythonOperator(task_id="compute_similarity", python_callable=compute_similarity)
+    mart = PythonOperator(task_id="populate_data_mart", python_callable=populate_data_mart)
 
-    inputs >> similarity
+    inputs >> similarity >> mart
