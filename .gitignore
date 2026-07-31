@@ -18,3 +18,5 @@ data/
 *.parquet
 chembl_*.db
 chembl_*.tar.gz
+
+scripts/
