@@ -18,6 +18,7 @@ class Settings:
     chembl_release: str
     chembl_sqlite_path: str
     migrations_path: str
+    fingerprint_shard_size: int
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -37,6 +38,7 @@ class Settings:
             chembl_release=os.environ.get("CHEMBL_RELEASE", "35"),
             chembl_sqlite_path=os.environ.get("CHEMBL_SQLITE_PATH", "/opt/airflow/data/chembl.db"),
             migrations_path=os.environ.get("MIGRATIONS_PATH", "migrations"),
+            fingerprint_shard_size=int(os.environ.get("CHEMBL_FP_SHARD_SIZE", "50000")),
         )
 
 
