@@ -33,6 +33,13 @@ def populate_data_mart() -> None:
     log.info("data mart populated: %s", result)
 
 
+def build_pivot_view() -> None:
+    from chembl.views import build_pivot_view as build
+
+    sources = build(settings.dwh_dsn)
+    log.info("pivot view built for %d source molecules", len(sources))
+
+
 with DAG(
     dag_id="chembl_similarity",
     description="Compute Tanimoto similarity and top-10 matches for the input molecule set",
@@ -45,5 +52,6 @@ with DAG(
     inputs = PythonOperator(task_id="ingest_inputs", python_callable=ingest_inputs)
     similarity = PythonOperator(task_id="compute_similarity", python_callable=compute_similarity)
     mart = PythonOperator(task_id="populate_data_mart", python_callable=populate_data_mart)
+    pivot = PythonOperator(task_id="build_pivot_view", python_callable=build_pivot_view)
 
-    inputs >> similarity >> mart
+    inputs >> similarity >> mart >> pivot
