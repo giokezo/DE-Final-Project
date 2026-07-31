@@ -19,6 +19,9 @@ class Settings:
     chembl_sqlite_path: str
     migrations_path: str
     fingerprint_shard_size: int
+    input_mode: str
+    source_count: int
+    random_seed: int
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -39,6 +42,9 @@ class Settings:
             chembl_sqlite_path=os.environ.get("CHEMBL_SQLITE_PATH", "/opt/airflow/data/chembl.db"),
             migrations_path=os.environ.get("MIGRATIONS_PATH", "migrations"),
             fingerprint_shard_size=int(os.environ.get("CHEMBL_FP_SHARD_SIZE", "50000")),
+            input_mode=os.environ.get("CHEMBL_INPUT_MODE", "random"),
+            source_count=int(os.environ.get("CHEMBL_SOURCE_COUNT", "100")),
+            random_seed=int(os.environ.get("CHEMBL_RANDOM_SEED", "42")),
         )
 
 
