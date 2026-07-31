@@ -25,6 +25,14 @@ def from_chembl_ids(dsn: str, chembl_ids: Sequence[str], available: Sequence[int
     return sorted(molregno for molregno in molregnos if molregno in available_set)
 
 
+def from_input_table(dsn: str, available: Sequence[int]) -> list[int]:
+    available_set = set(available)
+    with db.connection(dsn) as conn, conn.cursor() as cursor:
+        cursor.execute("SELECT DISTINCT molregno FROM core.input_molecule")
+        molregnos = [row[0] for row in cursor.fetchall()]
+    return sorted(molregno for molregno in molregnos if molregno in available_set)
+
+
 def select_sources(
     available: Sequence[int],
     mode: str,
@@ -39,4 +47,8 @@ def select_sources(
         if dsn is None:
             raise ValueError("list input mode requires a dsn")
         return from_chembl_ids(dsn, chembl_ids or [], available)
+    if mode == "csv":
+        if dsn is None:
+            raise ValueError("csv input mode requires a dsn")
+        return from_input_table(dsn, available)
     raise ValueError(f"unknown input mode: {mode!r}")

@@ -12,6 +12,13 @@ from chembl.notifications import notify_failure
 log = logging.getLogger(__name__)
 
 
+def ingest_inputs() -> None:
+    from chembl.input_ingestion import load_inputs
+
+    result = load_inputs(settings.dwh_dsn)
+    log.info("inputs ingested and validated: %s", result)
+
+
 def compute_similarity() -> None:
     from chembl.similarity import run_similarity
 
@@ -28,4 +35,7 @@ with DAG(
     tags=["chembl", "similarity"],
     default_args={"on_failure_callback": notify_failure},
 ) as dag:
-    PythonOperator(task_id="compute_similarity", python_callable=compute_similarity)
+    inputs = PythonOperator(task_id="ingest_inputs", python_callable=ingest_inputs)
+    similarity = PythonOperator(task_id="compute_similarity", python_callable=compute_similarity)
+
+    inputs >> similarity
