@@ -22,7 +22,7 @@ x-airflow-common: &airflow-common
     CHEMBL_FP_RADIUS: ${CHEMBL_FP_RADIUS:-2}
     CHEMBL_FP_NBITS: ${CHEMBL_FP_NBITS:-2048}
     CHEMBL_TOP_N: ${CHEMBL_TOP_N:-10}
-    SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-}
+    TEAMS_WEBHOOK_URL: ${TEAMS_WEBHOOK_URL:-}
   volumes:
     - ../dags:/opt/airflow/dags
     - ../chembl:/opt/airflow/chembl

@@ -10,22 +10,50 @@ from chembl.config import settings
 logger = logging.getLogger(__name__)
 
 
-def _format_failure(context: dict[str, Any]) -> str:
+def _failure_card(context: dict[str, Any]) -> dict[str, Any]:
     ti = context.get("task_instance")
     dag_id = getattr(ti, "dag_id", "unknown_dag")
     task_id = getattr(ti, "task_id", "unknown_task")
-    execution_date = context.get("logical_date") or context.get("execution_date")
-    return f":red_circle: Airflow failure — {dag_id}.{task_id} @ {execution_date}"
+    when = context.get("logical_date") or context.get("execution_date")
+    card = {
+        "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+        "type": "AdaptiveCard",
+        "version": "1.4",
+        "body": [
+            {
+                "type": "TextBlock",
+                "text": "Airflow task failed",
+                "weight": "Bolder",
+                "size": "Large",
+                "color": "Attention",
+                "wrap": True,
+            },
+            {
+                "type": "FactSet",
+                "facts": [
+                    {"title": "DAG", "value": str(dag_id)},
+                    {"title": "Task", "value": str(task_id)},
+                    {"title": "When", "value": str(when)},
+                ],
+            },
+        ],
+    }
+    return {
+        "type": "message",
+        "attachments": [
+            {"contentType": "application/vnd.microsoft.card.adaptive", "content": card}
+        ],
+    }
 
 
 def notify_failure(context: dict[str, Any]) -> None:
-    message = _format_failure(context)
-    webhook = settings.slack_webhook_url.strip()
+    message = _failure_card(context)
+    webhook = settings.teams_webhook_url.strip()
     if not webhook:
-        logger.warning("SLACK_WEBHOOK_URL not set; failure not delivered: %s", message)
+        logger.warning("TEAMS_WEBHOOK_URL not set; failure notification not delivered")
         return
 
-    payload = json.dumps({"text": message}).encode("utf-8")
+    payload = json.dumps(message).encode("utf-8")
     request = urllib.request.Request(
         webhook,
         data=payload,
@@ -34,4 +62,4 @@ def notify_failure(context: dict[str, Any]) -> None:
     try:
         urllib.request.urlopen(request, timeout=10)
     except Exception:
-        logger.exception("Failed to post Slack failure notification")
+        logger.exception("Failed to post Teams failure notification")
