@@ -9,13 +9,18 @@ from chembl.config import settings
 
 logger = logging.getLogger(__name__)
 
+_ALERT_IMAGE_URL = "https://i.imgur.com/lhJ3e6i.png"
+_ALERT_OWNER = "Giorgi Kezevadze"
+
 
 def _failure_card(context: dict[str, Any]) -> dict[str, Any]:
     ti = context.get("task_instance")
     dag_id = getattr(ti, "dag_id", "unknown_dag")
     task_id = getattr(ti, "task_id", "unknown_task")
     when = context.get("logical_date") or context.get("execution_date")
-    card = {
+    log_url = getattr(ti, "log_url", None)
+
+    card: dict[str, Any] = {
         "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
         "type": "AdaptiveCard",
         "version": "1.4",
@@ -36,8 +41,19 @@ def _failure_card(context: dict[str, Any]) -> dict[str, Any]:
                     {"title": "When", "value": str(when)},
                 ],
             },
+            {
+                "type": "TextBlock",
+                "text": f"alert by {_ALERT_OWNER}",
+                "size": "Small",
+                "isSubtle": True,
+                "wrap": True,
+            },
+            {"type": "Image", "url": _ALERT_IMAGE_URL, "size": "Stretch", "altText": "task failed"},
         ],
     }
+    if log_url:
+        card["actions"] = [{"type": "Action.OpenUrl", "title": "View log", "url": str(log_url)}]
+
     return {
         "type": "message",
         "attachments": [
