@@ -6,7 +6,7 @@ from collections.abc import Iterator
 import pytest
 
 INTEGRATION_DSN = os.environ.get(
-    "CHEMBL_TEST_DSN", "postgresql://airflow:airflow@localhost:5432/chembl_dwh"
+    "CHEMBL_TEST_DSN", "postgresql://airflow:airflow@localhost:5432/chembl_dwh_test"
 )
 
 _TRUNCATE = (

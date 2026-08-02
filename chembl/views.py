@@ -15,9 +15,10 @@ def build_pivot_view(
     with db.connection(dsn) as conn, conn.cursor() as cursor:
         if sources is None:
             cursor.execute(
+                "SELECT chembl_id FROM ("
                 "SELECT DISTINCT s.chembl_id FROM mart.fact_similarity f "
-                "JOIN mart.dim_molecule s ON s.molregno = f.source_molregno "
-                "ORDER BY random() LIMIT %s",
+                "JOIN mart.dim_molecule s ON s.molregno = f.source_molregno"
+                ") distinct_sources ORDER BY random() LIMIT %s",
                 (n_sources,),
             )
             sources = [row[0] for row in cursor.fetchall()]
@@ -27,8 +28,9 @@ def build_pivot_view(
         for cid in sources:
             columns.append(cell.format(value=sql.Literal(cid), col=sql.Identifier(cid)))
 
+        cursor.execute("DROP VIEW IF EXISTS mart.v_similarity_pivot")
         query = sql.SQL(
-            "CREATE OR REPLACE VIEW mart.v_similarity_pivot AS "
+            "CREATE VIEW mart.v_similarity_pivot AS "
             "SELECT {columns} "
             "FROM mart.fact_similarity f "
             "JOIN mart.dim_molecule s ON s.molregno = f.source_molregno "
