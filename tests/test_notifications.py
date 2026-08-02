@@ -33,6 +33,29 @@ def test_failure_card_tolerates_missing_context():
     assert facts["Task"] == "unknown_task"
 
 
+def test_failure_card_includes_image_and_owner():
+    body = _failure_card({"task_instance": _TI()})["attachments"][0]["content"]["body"]
+    images = [b for b in body if b["type"] == "Image"]
+    texts = " ".join(b.get("text", "") for b in body if b["type"] == "TextBlock")
+
+    assert images and images[0]["url"].startswith("https://")
+    assert "Giorgi Kezevadze" in texts
+
+
+def test_failure_card_links_the_log_when_available():
+    class _TILog:
+        dag_id = "chembl_bootstrap"
+        task_id = "ingest_chembl_dump"
+        log_url = "http://localhost:8081/log?dag_id=chembl_bootstrap"
+
+    card = _failure_card({"task_instance": _TILog()})["attachments"][0]["content"]
+
+    actions = card.get("actions", [])
+    assert actions and actions[0]["type"] == "Action.OpenUrl"
+    assert actions[0]["title"] == "View log"
+    assert actions[0]["url"].startswith("http")
+
+
 def test_notify_failure_posts_to_webhook(monkeypatch):
     monkeypatch.setattr(
         notifications,
