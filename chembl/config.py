@@ -14,10 +14,15 @@ class Settings:
     fingerprint_nbits: int
     similarity_scope: str
     top_n: int
-    slack_webhook_url: str
+    teams_webhook_url: str
     chembl_release: str
     chembl_sqlite_path: str
     migrations_path: str
+    fingerprint_shard_size: int
+    input_mode: str
+    input_s3_prefix: str
+    source_count: int
+    random_seed: int
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -33,10 +38,15 @@ class Settings:
             fingerprint_nbits=int(os.environ.get("CHEMBL_FP_NBITS", "2048")),
             similarity_scope=os.environ.get("CHEMBL_SIMILARITY_SCOPE", "sources_x_targets"),
             top_n=int(os.environ.get("CHEMBL_TOP_N", "10")),
-            slack_webhook_url=os.environ.get("SLACK_WEBHOOK_URL", ""),
+            teams_webhook_url=os.environ.get("TEAMS_WEBHOOK_URL", ""),
             chembl_release=os.environ.get("CHEMBL_RELEASE", "35"),
             chembl_sqlite_path=os.environ.get("CHEMBL_SQLITE_PATH", "/opt/airflow/data/chembl.db"),
             migrations_path=os.environ.get("MIGRATIONS_PATH", "migrations"),
+            fingerprint_shard_size=int(os.environ.get("CHEMBL_FP_SHARD_SIZE", "50000")),
+            input_mode=os.environ.get("CHEMBL_INPUT_MODE", "random"),
+            input_s3_prefix=os.environ.get("CHEMBL_INPUT_S3_PREFIX", "input/giorgi_kezevadze"),
+            source_count=int(os.environ.get("CHEMBL_SOURCE_COUNT", "100")),
+            random_seed=int(os.environ.get("CHEMBL_RANDOM_SEED", "42")),
         )
 
 

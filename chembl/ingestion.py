@@ -44,8 +44,15 @@ TABLE_SPECS: dict[str, TableSpec] = {
 }
 
 
+def _available_columns(sqlite_conn: sqlite3.Connection, table: str) -> set[str]:
+    return {row[1] for row in sqlite_conn.execute(f"PRAGMA table_info({table})").fetchall()}
+
+
 def read_source_table(sqlite_conn: sqlite3.Connection, spec: TableSpec) -> Iterator[tuple]:
-    columns = ", ".join(spec.columns)
+    available = _available_columns(sqlite_conn, spec.source)
+    columns = ", ".join(
+        column if column in available else f"NULL AS {column}" for column in spec.columns
+    )
     cursor = sqlite_conn.execute(f"SELECT {columns} FROM {spec.source}")
     yield from cursor
 

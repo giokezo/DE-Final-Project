@@ -44,3 +44,20 @@ def test_read_source_table_selects_only_spec_columns_in_order():
     rows = list(read_source_table(conn, TABLE_SPECS["raw.compound_structures"]))
 
     assert rows == [(1, "CCO", "KEY1"), (2, "c1ccccc1", "KEY2")]
+
+
+def test_read_source_table_fills_missing_columns_with_null():
+    # ChEMBL 37 dropped cx_logp and molecular_species from compound_properties.
+    conn = sqlite3.connect(":memory:")
+    conn.execute(
+        "CREATE TABLE compound_properties "
+        "(molregno INTEGER, mw_freebase REAL, alogp REAL, psa REAL, full_mwt REAL, "
+        "aromatic_rings INTEGER, heavy_atoms INTEGER)"
+    )
+    conn.execute("INSERT INTO compound_properties VALUES (1, 180.0, 1.3, 63.0, 180.0, 1, 13)")
+    conn.commit()
+
+    rows = list(read_source_table(conn, TABLE_SPECS["raw.compound_properties"]))
+
+    # order: molregno, mw_freebase, alogp, psa, cx_logp, molecular_species, full_mwt, ...
+    assert rows == [(1, 180.0, 1.3, 63.0, None, None, 180.0, 1, 13)]
